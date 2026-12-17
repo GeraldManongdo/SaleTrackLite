@@ -1,743 +1,473 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SaleTrack</title>
-    <style>
-        body{
-    background-color: rgb(196, 195, 195);
-    margin: 0;
-    padding: 0;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SaleTrack Lite</title>
+<style>
+:root{
+  --bg:#e8ecf0; --card:#fff; --ink:#18212b; --muted:#5b6876; --line:#d3dae2;
+  --pri:#1b6b50; --pri-d:#14513c; --pri-soft:#e1f1ea; --bad:#b0352d; --bad-soft:#fbe9e7;
+  --r:10px;
 }
-header{
-    position: relative;
-    width: 100%;
-    text-align: center;
-    background-color:rgb(179, 174, 174);
-    font-size: 20px;
-    padding: 10px 0;
-    border-bottom: 1px solid rgb(174, 167, 167);
-}
-nav{
-    position: relative;
-    width: 100%;
-    margin: 5px 0;
-}
-.navFeature{
-    display: inline;
-}
-.navFeature button{
-    all: unset;
-    padding: 5px;
-    background-color: rgb(194, 193, 193);
-    border: 1px solid  rgb(152, 147, 147);
-    margin: 0 10px;
-    text-align: center;
-    width: 100px;
-}
-.mainScreenContainer{
-    position: relative;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 40% 60%;
-}
-.itemButtonsContainer{
-    position: relative;
-    width: 90%;
-    margin: 5px auto;
-    padding: 10px;
-    background-color: rgb(194, 193, 193);
-    border: 1px solid  rgb(152, 147, 147);
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2a7fd4;outline-offset:2px}
+h2{margin:0;font-size:1.1rem}
 
-}
-.itemContainer{
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    text-align: left;
-    min-height: 130px;
-    max-height: 200px;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-.itemContainer button{
-    all: unset;
-    background-color: rgb(194, 193, 193);
-    border: 1px solid  rgb(152, 147, 147);
-    padding: 15px;
-    text-align: center;
-    margin: auto;
-    font-size: 20px;
-    height: 30px;
-    box-shadow: 2px 2px 1px rgb(173, 169, 169);
-}
-.itemContainer .addItemButtons{
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 2px;
-}
-.quantityNumberButtons,.paymentNumberContainer{
-    margin-top: 20px;
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--ink);color:#fff}
+.brand{font-weight:700;font-size:1.15rem;margin-right:auto}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:transparent;color:#c4ccd5;padding:8px 16px;border-radius:8px;font-weight:600}
+.tabs button.on{background:#fff;color:var(--ink)}
+.today{font-size:.9rem;color:#c4ccd5}
+.today b{color:#fff;font-size:1.05rem;font-variant-numeric:tabular-nums}
 
-}
-.quantityNumberButtons button,.paymentNumberContainer button{
-    all: unset;
-    text-align: center;
-    background-color: rgb(194, 193, 193);
-    border: 1px solid  rgb(152, 147, 147);
-    margin: 5px;
-    padding: 20px;
-    font-size: 30px;
-    box-shadow: 2px 2px 1px rgb(173, 169, 169);
-}
-.paymentNumberContainer{
-    display: none;
-}
-#payment{
-    width: 100px;
-}
-.itemScreenContainer{
-    position: relative;
-    padding: 5px 20px;
+main{max-width:1180px;margin:0 auto;padding:20px}
+.sell{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
 
-}
-#itemTables{
-    background-color: rgb(235, 243, 240);
-    width: 100%;
-    text-align: center;
+.btn{border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:8px;font-weight:600;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover{background:#f1f4f7}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d)}
+.btn.danger{color:var(--bad);border-color:#e5b9b5}
+.btn.danger:hover{background:var(--bad-soft)}
+.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 
-}
-.itemTables{
-    background-color: rgb(235, 243, 240);
-    height: 40vh;
-    overflow-y: scroll ;
-    overflow-x: hidden;
-}
-#itemTables .title{
-    background-color: rgb(194, 193, 193);
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:16px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:92px;text-align:left;padding:12px 14px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--pri);border-radius:8px}
+.tile:hover{background:var(--pri-soft)}
+.tile:active{transform:scale(.97)}
+.tile .n{font-weight:700;overflow-wrap:anywhere}
+.tile .p{color:var(--muted);font-variant-numeric:tabular-nums}
+.editing .tile{border-left-color:var(--bad)}
+.editing .tile:hover{background:var(--bad-soft)}
+.tile .rm{position:absolute;top:6px;right:8px;font-size:.8rem;font-weight:700;color:var(--bad)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 10px}
+.note{margin:0;padding:0 16px 14px;color:var(--bad);font-size:.9rem}
 
-}
-.title th{
-    padding: 10px;
-    
-}
-#itemTables td{
-    padding: 5px;
-}
-td button{
-    all: unset;
-    cursor: pointer;
-}
-#quantityItemsContainer{
-    background-color: rgb(235, 243, 240);
-    margin: 5px 0;
-    text-align: right;
-    padding: 10px 0;
-    font-size: 30px;
-    padding-right: 10px;
-}
-.totalContainer{
-    background-color: rgb(235, 243, 240);
-    margin: 5px 0;
-    text-align: right;
-    padding: 10px 0;
-    font-size: 17px;
-    line-height: 30px;
-    padding-right: 10px;
-}
-.screenNavigationContainer{
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    
-}
-.screenNavigationContainer button{
-    all: unset;
-    background-color:rgb(162, 154, 154);
-    margin: 5px;
-    padding: 10px;
-    text-align: center;
-    cursor: pointer;
-}
+.order{position:sticky;top:70px;display:flex;flex-direction:column;max-height:calc(100vh - 90px)}
+.lines{overflow-y:auto;min-height:90px;padding:4px 16px}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.line:last-child{border-bottom:0}
+.line .nm{font-weight:600;overflow-wrap:anywhere}
+.line .tot{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.line .each{color:var(--muted);font-size:.88rem}
+.qty{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.qty button{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:1.1rem;font-weight:700;line-height:1}
+.qty button:hover{background:#f1f4f7}
+.qty .rmv{color:var(--bad);margin-left:4px;width:auto;padding:0 8px;font-size:.85rem}
+.qty span{min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.sum{padding:14px 16px;border-top:2px solid var(--ink);background:#fafbfc;border-radius:0 0 var(--r) var(--r)}
+.sum .big{display:flex;justify-content:space-between;align-items:baseline;font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.sum label{display:block;margin:12px 0 4px;font-weight:600;font-size:.92rem}
+.sum input{width:100%;padding:11px 12px;font-size:1.2rem;border:1px solid #9aa6b3;border-radius:8px;font-variant-numeric:tabular-nums}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick .btn{padding:6px 11px;font-size:.9rem}
+.change{display:flex;justify-content:space-between;margin:12px 0;font-size:1.05rem;font-weight:700;font-variant-numeric:tabular-nums}
+.change.ok{color:var(--pri)} .change.short{color:var(--bad)}
+.sum .go{width:100%;padding:14px;font-size:1.1rem}
 
-/*add Button*/
-.addButton{
-    background-color: rgb(162, 154, 154);
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 300px;
-    padding: 10px 10px 70px 10px;
-    display: none;
-}
-.addButton::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    background: inherit;
-    filter: blur(10px); /* Same blur amount as backdrop-filter */
-    z-index: -1;
-  }
-.itemExit{
-    all: unset;
-    position: absolute;
-    top: 5px;
-    right: 20px;
-    font-size: 20px;
-}
-.addButton h1{
-    margin: 20px 0 10px 0 ;
-    font-size: 25px;
-    text-align: center;
-}
-.addButton label{
-    font-size: 15px;
-    padding-left: 10px;
-}
-.addButton input{
-    width: 50%;
-    float: right;
-    padding: 3px;
-}
-input:focus {
-    outline: none;
-  }
-.addItemButton{
-    all: unset;
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    padding: 10px;
-    background-color: rgb(194, 193, 193) ;
-}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.stat small{color:var(--muted);display:block}
+.stat b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.sale{margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.sale summary{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:13px 16px;cursor:pointer;font-weight:600}
+.sale summary .t{margin-left:auto;font-variant-numeric:tabular-nums}
+.sale summary .w{color:var(--muted);font-weight:400}
+.sale .body{padding:0 16px 14px}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-size:.85rem;color:var(--muted)}
+.paid{margin:10px 0;color:var(--muted);font-size:.92rem}
 
-section.history {
-    margin-top: 20px;
-    width: 100%;
-    padding: 20px 0;
-    background-color:  rgb(206, 206, 206);
+dialog{width:min(92vw,380px);border:0;border-radius:12px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,28,38,.55)}
+dialog h2{margin-bottom:6px}
+dialog p{margin:0 0 12px;color:var(--muted)}
+dialog label{display:block;margin:10px 0 4px;font-weight:600;font-size:.92rem}
+dialog input{width:100%;padding:10px 12px;border:1px solid #9aa6b3;border-radius:8px}
+.err{color:var(--bad);min-height:1.3em;margin:8px 0 0;font-size:.9rem}
+.dlg-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+
+#mbar{display:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:8px;max-width:90vw;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+
+@media (max-width:900px){
+  .sell{grid-template-columns:1fr}
+  .order{position:static;max-height:none}
+  main{padding:14px 14px 90px}
+  #mbar.show{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.1)}
+  #mbar b{font-size:1.3rem;font-variant-numeric:tabular-nums}
+  #toast{bottom:84px}
 }
-.history table{
-    width: 100%;
-    text-align: center;
-    
+@media (max-width:520px){
+  .top{flex-wrap:wrap;padding:10px 14px;gap:8px}
+  .today{order:2}
+  .tabs{order:3;width:100%}
+  .tabs button{flex:1}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}
 }
-.history h2{
-    padding: 0px 20px;
-    font-size: 20px;
-}
-@media only screen and (max-width: 600px){
-    .mainScreenContainer{
-       display: flex;
-       flex-wrap: wrap-reverse;
-    }
-    .itemScreenContainer{
-        width: 100%;
-    }
-}
-    </style>
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#toast{transition:none}.tile:active{transform:none}}
+</style>
 </head>
 <body>
-    <header>SaleTrack Lite</header>
-    <nav>
-        <div class="navFeature">
-            <button class="addItemButtons" onclick="showAddButton()">Add item</button>
-            <button class="showStocks" onclick="deletePurchaseHistory()"> Delete History</button>
+<header class="top">
+  <div class="brand">SaleTrack Lite</div>
+  <nav class="tabs" aria-label="Pages">
+    <button id="tabSell" class="on">Sell</button>
+    <button id="tabHist">History</button>
+  </nav>
+  <div class="today">Today's sales <b id="todayTotal">₱0.00</b></div>
+</header>
 
+<main>
+  <section id="sell" class="sell">
+    <div class="panel" id="catalog">
+      <div class="panel-head">
+        <h2>Items</h2>
+        <div class="row-btns">
+          <button class="btn pri" id="addBtn">Add item</button>
+          <button class="btn" id="editBtn">Remove items</button>
         </div>
-    </nav>
-    <section class="mainScreenContainer">
-        <div class="itemButtonsContainer">
-            
-            <div class="itemContainer" id="itemContainer">
-            </div>
-            <div class="numbersContainer">
-                 <div class="quantityNumberButtons" id="quantityNumberButtons">
-                    <button onclick="setQuantity('1')">1</button>
-                    <button onclick="setQuantity('2')">2</button>
-                    <button onclick="setQuantity('3')">3</button>
-                    <button onclick="setQuantity('4')">4</button>
-                    <button onclick="setQuantity('5')">5</button>
-                    <button onclick="setQuantity('6')">6</button>
-                    <button onclick="setQuantity('7')">7</button>
-                    <button onclick="setQuantity('8')">8</button>
-                    <button onclick="setQuantity('9')">9</button>
-                    <button onclick="setQuantity('0')">0</button>
-                    <button onclick="ClearQuantity()">C</button>
-                    <button onclick="deleteQuantity()">X</button>
-                </div>
-                <div class="paymentNumberContainer" id="paymentNumberContainer">
-                    <button onclick="setPayment('1')">1</button>
-                    <button onclick="setPayment('2')">2</button>
-                    <button onclick="setPayment('3')">3</button>
-                    <button onclick="setPayment('4')">4</button>
-                    <button onclick="setPayment('5')">5</button>
-                    <button onclick="setPayment('6')">6</button>
-                    <button onclick="setPayment('7')">7</button>
-                    <button onclick="setPayment('8')">8</button>
-                    <button onclick="setPayment('9')">9</button>
-                    <button onclick="setPayment('0')">0</button>
-                    <button onclick="setPayment('.')">.</button>
-                    <button onclick="deletePayment()">C</button>
-                </div>
-            </div>
-        </div>
-        <div class="itemScreenContainer">
-            <div class="itemTables" id="itemTablesContainer">
-                    <table id="itemTables">
-                    <tr class="title">
-                        <th class="item">Items</th>
-                        <th class="quantity">Quantity</th>
-                        <th class="price">Price</th>
-                        <th class="total">Total</th>
-                        <th>Action</th>
-                    </tr>
-                </table>
-            </div>
-            
-            <div id="quantityItemsContainer">0</div>
-            <div class="totalContainer">
-                Total: P <span id="totalAmount">0.00</span><br>
-                Payment: P <span id="payment" >0.00</span><br>
-                Change: P <span id="change">0.00</span>
-            </div>
-            <div class="screenNavigationContainer">
-                <button onclick="history()">History</button>
-                <button onclick="downloadHistory()">Download</button>
-                <button onclick="clearCurrentPurchase()">Clear</button>
-                <button onclick="finish()">Next</button>
-            </div>
-        </div>
-    </section>
-    <div class="addButton" id="addButton">
-        <h1>Add Item Button</h1>
-        <button class="itemExit" onclick="exitAddButton()">x</button><br>
-        <label for="buttonName">Item Name</label>
-        <input type="text" name="buttonName" id="buttonName" required><br><br>
-        <label for="buttonPrice">Item Price</label>
-        <input type="number" name="buttonPrice" id="buttonPrice" required><br><br>
-        <button class="addItemButton" onclick="addItemButton()">ADD</button>
+      </div>
+      <p class="note" id="editNote" hidden></p>
+      <div class="grid" id="grid"></div>
     </div>
-    <section class="history">
-        
-    </section>
-    <script>
-        var itemTables = document.getElementById("itemTables");
-var currentQuantity = "";
-var payments = "";
-var totalAmount = 0;
-var payment = document.getElementById("payment");
-var hiddenDiv = document.getElementById("paymentNumberContainer");
-var nothiddenDiv = document.getElementById("quantityNumberButtons");
-var itemTablesContainer = document.getElementById("itemTablesContainer");
 
-function showAddButton(){
-    var showAddButton = document.getElementById("addButton");
-    showAddButton.style.display ="block";
+    <aside class="panel order" id="order" aria-label="Current order">
+      <div class="panel-head">
+        <h2>Current order</h2>
+        <button class="btn" id="clearBtn">Clear</button>
+      </div>
+      <div class="lines" id="lines"></div>
+      <div class="sum">
+        <div class="big"><span>Total</span><span id="total">₱0.00</span></div>
+        <label for="pay">Customer pays (₱)</label>
+        <input id="pay" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+        <div class="quick" id="quick"></div>
+        <div class="change" id="change"><span id="chLabel">Change</span><span id="chVal">₱0.00</span></div>
+        <button class="btn pri go" id="goBtn" disabled>Complete sale</button>
+      </div>
+    </aside>
+  </section>
+
+  <section id="hist" hidden>
+    <div class="stats">
+      <div class="stat"><small>Sales today</small><b id="sToday">₱0.00</b></div>
+      <div class="stat"><small>Customers today</small><b id="sCount">0</b></div>
+      <div class="stat"><small>All recorded sales</small><b id="sAll">₱0.00</b></div>
+    </div>
+    <div class="row-btns" style="margin-bottom:14px">
+      <button class="btn pri" id="csvBtn">Download CSV</button>
+      <button class="btn danger" id="wipeBtn">Delete all history</button>
+    </div>
+    <div id="salesList"></div>
+  </section>
+</main>
+
+<div id="mbar"><span>Total <b id="mTotal">₱0.00</b></span><a class="btn pri" href="#order">Go to payment</a></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="addDlg">
+  <form id="addForm" novalidate>
+    <h2>Add item</h2>
+    <label for="inName">Item name</label>
+    <input id="inName" maxlength="40" autocomplete="off">
+    <label for="inPrice">Price (₱)</label>
+    <input id="inPrice" type="number" inputmode="decimal" min="0" step="0.01">
+    <p class="err" id="addErr"></p>
+    <div class="dlg-btns">
+      <button type="button" class="btn" id="addCancel">Cancel</button>
+      <button class="btn pri">Save item</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pinDlg">
+  <form id="pinForm">
+    <h2>Enter password</h2>
+    <p id="pinMsg"></p>
+    <input id="pinIn" type="password" autocomplete="off" aria-label="Password">
+    <p class="err" id="pinErr"></p>
+    <div class="dlg-btns">
+      <button type="button" class="btn" id="pinCancel">Cancel</button>
+      <button class="btn danger">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// Change this password to whatever you like.
+var PASSWORD = "s3Cr3T";
+
+var $ = function (id) { return document.getElementById(id); };
+var items = [], cart = [], sales = [], editMode = false;
+
+function money(n) {
+  return "₱" + Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-function exitAddButton(){
-    var showAddButton = document.getElementById("addButton");
-    showAddButton.style.display ="none";
+function r2(n) { return Math.round(n * 100) / 100; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function load(key) {
+  try { var v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function save(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+  catch (e) { toast("Could not save. Browser storage is blocked or full."); return false; }
+}
+var toastTimer;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
 }
 
+/* ---------- load saved data (also upgrades the old history format) ---------- */
+function init() {
+  items = load("buttons").filter(function (b) {
+    return b && b.itemName && isFinite(parseFloat(b.itemPrice));
+  }).map(function (b) { return { name: String(b.itemName), price: parseFloat(b.itemPrice) }; });
 
-// Function to load buttons from local storage and create them on page load
-function loadButtonsFromLocalStorage() {
-    var existingButtons = JSON.parse(localStorage.getItem("buttons")) || [];
+  sales = load("purchaseHistory").map(function (s, i) {
+    if (Array.isArray(s)) {           // old format: just a list of items
+      var its = s.map(function (x) {
+        return { name: String(x.name), quantity: parseInt(x.quantity, 10) || 1,
+                 price: parseFloat(x.price) || 0, total: parseFloat(x.total) || 0 };
+      });
+      return { id: "old" + i, time: null, items: its, total: r2(its.reduce(function (a, x) { return a + x.total; }, 0)), payment: null, change: null };
+    }
+    return s;
+  });
+  renderItems(); renderCart(); renderHistory();
+}
 
-    var buttonContainer = document.getElementById("itemContainer");
-
-    existingButtons.forEach(function (buttonInfo) {
-        var newButton = createButton(buttonInfo.itemName, buttonInfo.itemPrice);
-        buttonContainer.appendChild(newButton);
+/* ---------- items ---------- */
+function renderItems() {
+  var g = $("grid");
+  g.classList.toggle("editing", editMode);
+  if (!items.length) {
+    g.innerHTML = '<div class="empty">No items yet. Press <b>Add item</b> to create your first one.</div>';
+    return;
+  }
+  g.innerHTML = items.map(function (it, i) {
+    return '<button class="tile" data-i="' + i + '"><span class="n">' + esc(it.name) + '</span>' +
+           '<span class="p">' + money(it.price) + '</span>' +
+           (editMode ? '<span class="rm">Remove</span>' : '') + '</button>';
+  }).join("");
+}
+$("grid").addEventListener("click", function (e) {
+  var t = e.target.closest(".tile"); if (!t) return;
+  var i = +t.dataset.i;
+  if (editMode) {
+    askPassword('Remove "' + items[i].name + '" from your items?').then(function (ok) {
+      if (!ok) return;
+      items.splice(i, 1);
+      save("buttons", items.map(function (x) { return { itemName: x.name, itemPrice: x.price }; }));
+      renderItems(); toast("Item removed.");
     });
+  } else addToCart(i);
+});
+$("editBtn").onclick = function () {
+  editMode = !editMode;
+  this.textContent = editMode ? "Done" : "Remove items";
+  this.classList.toggle("on", editMode);
+  $("editNote").hidden = !editMode;
+  $("editNote").textContent = "Tap an item to remove it. You will need the password.";
+  renderItems();
+};
+
+$("addBtn").onclick = function () {
+  $("inName").value = ""; $("inPrice").value = ""; $("addErr").textContent = "";
+  $("addDlg").showModal(); $("inName").focus();
+};
+$("addCancel").onclick = function () { $("addDlg").close(); };
+$("addForm").onsubmit = function (e) {
+  e.preventDefault();
+  var name = $("inName").value.trim(), price = parseFloat($("inPrice").value);
+  var err = $("addErr");
+  if (!name) { err.textContent = "Type an item name."; return; }
+  if (!isFinite(price) || price <= 0) { err.textContent = "Enter a price greater than 0."; return; }
+  if (items.some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })) {
+    err.textContent = "You already have an item with this name."; return;
+  }
+  items.push({ name: name, price: r2(price) });
+  if (!save("buttons", items.map(function (x) { return { itemName: x.name, itemPrice: x.price }; }))) return;
+  $("addDlg").close(); renderItems(); toast(name + " added.");
+};
+
+/* ---------- order ---------- */
+function addToCart(i) {
+  var it = items[i], line = cart.find(function (l) { return l.name === it.name; });
+  if (line) line.qty = Math.min(999, line.qty + 1);
+  else cart.push({ name: it.name, price: it.price, qty: 1 });
+  renderCart();
 }
+function cartTotal() { return r2(cart.reduce(function (a, l) { return a + l.price * l.qty; }, 0)); }
 
-// Function to store the button in local storage
-function saveButtonToLocalStorage(itemName, itemPrice) {
-    var existingButtons = JSON.parse(localStorage.getItem("buttons")) || [];
+function renderCart() {
+  var box = $("lines");
+  box.innerHTML = cart.length ? cart.map(function (l, i) {
+    return '<div class="line" data-i="' + i + '"><span class="nm">' + esc(l.name) + '</span>' +
+      '<span class="tot">' + money(l.price * l.qty) + '</span>' +
+      '<span class="each">' + money(l.price) + ' each</span>' +
+      '<div class="qty"><button data-a="minus" aria-label="One less">−</button><span>' + l.qty +
+      '</span><button data-a="plus" aria-label="One more">+</button>' +
+      '<button class="rmv" data-a="del">Remove</button></div></div>';
+  }).join("") : '<div class="empty" style="padding:24px 0">Tap an item to start an order.</div>';
+  updateTotals();
+}
+$("lines").addEventListener("click", function (e) {
+  var b = e.target.closest("button"), row = e.target.closest(".line"); if (!b || !row) return;
+  var i = +row.dataset.i, a = b.dataset.a;
+  if (a === "plus") cart[i].qty = Math.min(999, cart[i].qty + 1);
+  else if (a === "minus") { cart[i].qty -= 1; if (cart[i].qty < 1) cart.splice(i, 1); }
+  else cart.splice(i, 1);
+  renderCart();
+});
 
-    var newButton = {
-        itemName: itemName,
-        itemPrice: itemPrice,
+function updateTotals() {
+  var total = cartTotal(), payRaw = $("pay").value, pay = parseFloat(payRaw);
+  $("total").textContent = money(total);
+  $("mTotal").textContent = money(total);
+  $("mbar").classList.toggle("show", cart.length > 0);
+
+  var q = [100, 200, 500, 1000].map(function (v) { return '<button class="btn" data-v="' + v + '">' + v + '</button>'; });
+  $("quick").innerHTML = '<button class="btn" data-v="' + total + '"' + (total ? "" : " disabled") + '>Exact</button>' + q.join("");
+
+  var ch = $("change"), enough = isFinite(pay) && pay >= total && total > 0;
+  ch.className = "change";
+  if (!cart.length || !isFinite(pay)) { $("chLabel").textContent = "Change"; $("chVal").textContent = money(0); }
+  else if (enough) { ch.classList.add("ok"); $("chLabel").textContent = "Change"; $("chVal").textContent = money(r2(pay - total)); }
+  else { ch.classList.add("short"); $("chLabel").textContent = "Still needed"; $("chVal").textContent = money(r2(total - pay)); }
+  $("goBtn").disabled = !enough;
+}
+$("pay").addEventListener("input", updateTotals);
+$("quick").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  $("pay").value = b.dataset.v; updateTotals();
+});
+function resetOrder() { cart = []; $("pay").value = ""; renderCart(); }
+$("clearBtn").onclick = function () { if (cart.length || $("pay").value) { resetOrder(); toast("Order cleared."); } };
+
+$("goBtn").onclick = function () {
+  var total = cartTotal(), pay = parseFloat($("pay").value);
+  if (!cart.length || !isFinite(pay) || pay < total) return;
+  var sale = {
+    id: "s" + Date.now(), time: new Date().toISOString(),
+    items: cart.map(function (l) { return { name: l.name, quantity: l.qty, price: l.price, total: r2(l.price * l.qty) }; }),
+    total: total, payment: r2(pay), change: r2(pay - total)
+  };
+  sales.push(sale);
+  if (!save("purchaseHistory", sales)) { sales.pop(); return; }
+  resetOrder(); renderHistory();
+  toast("Sale saved. Give change: " + money(sale.change));
+};
+
+/* ---------- history ---------- */
+function isToday(iso) { return iso && new Date(iso).toDateString() === new Date().toDateString(); }
+
+function renderHistory() {
+  var todays = sales.filter(function (s) { return isToday(s.time); });
+  var sum = function (arr) { return r2(arr.reduce(function (a, s) { return a + s.total; }, 0)); };
+  $("todayTotal").textContent = money(sum(todays));
+  $("sToday").textContent = money(sum(todays));
+  $("sCount").textContent = todays.length;
+  $("sAll").textContent = money(sum(sales));
+
+  var list = $("salesList");
+  if (!sales.length) { list.innerHTML = '<div class="empty">No sales yet. Completed sales will show up here.</div>'; return; }
+  list.innerHTML = sales.slice().reverse().map(function (s) {
+    var when = s.time ? new Date(s.time).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }) : "Earlier sale";
+    var n = s.items.reduce(function (a, x) { return a + x.quantity; }, 0);
+    var rows = s.items.map(function (x) {
+      return "<tr><td>" + esc(x.name) + "</td><td>" + x.quantity + "</td><td>" + money(x.price) + "</td><td>" + money(x.total) + "</td></tr>";
+    }).join("");
+    return '<details class="sale"><summary><span>' + when + '</span><span class="w">' + n + (n === 1 ? " item" : " items") +
+      '</span><span class="t">' + money(s.total) + '</span></summary><div class="body">' +
+      '<table class="tbl"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>' + rows + '</table>' +
+      (s.payment != null ? '<p class="paid">Paid ' + money(s.payment) + ", change " + money(s.change) + "</p>" : "") +
+      '<button class="btn danger" data-id="' + esc(s.id) + '">Delete this sale</button></div></details>';
+  }).join("");
+}
+$("salesList").addEventListener("click", function (e) {
+  var b = e.target.closest("button[data-id]"); if (!b) return;
+  askPassword("Delete this sale from your history?").then(function (ok) {
+    if (!ok) return;
+    sales = sales.filter(function (s) { return s.id !== b.dataset.id; });
+    save("purchaseHistory", sales); renderHistory(); toast("Sale deleted.");
+  });
+});
+$("wipeBtn").onclick = function () {
+  if (!sales.length) { toast("There is no history to delete."); return; }
+  askPassword("Delete ALL sales history? This cannot be undone.").then(function (ok) {
+    if (!ok) return;
+    sales = []; save("purchaseHistory", sales); renderHistory(); toast("History deleted.");
+  });
+};
+
+function csvCell(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }
+$("csvBtn").onclick = function () {
+  if (!sales.length) { toast("There is nothing to download yet."); return; }
+  var out = ["Date,Item,Quantity,Price,Total"], grand = 0;
+  sales.forEach(function (s) {
+    var d = s.time ? new Date(s.time).toLocaleString("en-PH") : "Earlier sale";
+    s.items.forEach(function (x) {
+      out.push([csvCell(d), csvCell(x.name), x.quantity, x.price.toFixed(2), x.total.toFixed(2)].join(","));
+      grand += x.total;
+    });
+  });
+  out.push(",,,Total sales," + r2(grand).toFixed(2));
+  var blob = new Blob(["\ufeff" + out.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sales-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+};
+
+/* ---------- password dialog ---------- */
+function askPassword(msg) {
+  return new Promise(function (resolve) {
+    var d = $("pinDlg"), ok = false;
+    $("pinMsg").textContent = msg; $("pinIn").value = ""; $("pinErr").textContent = "";
+    $("pinForm").onsubmit = function (e) {
+      e.preventDefault();
+      if ($("pinIn").value === PASSWORD) { ok = true; d.close(); }
+      else { $("pinErr").textContent = "Wrong password. Try again."; $("pinIn").select(); }
     };
-
-    existingButtons.push(newButton);
-
-    localStorage.setItem("buttons", JSON.stringify(existingButtons));
+    $("pinCancel").onclick = function () { d.close(); };
+    d.onclose = function () { resolve(ok); };
+    d.showModal(); $("pinIn").focus();
+  });
 }
 
-// Function to create a button
-function createButton(itemName, itemPrice) {
-    var newButton = document.createElement("button");
-    newButton.innerText = itemName;
-
-    // Add a context menu for long press
-    newButton.addEventListener('contextmenu', function (event) {
-        event.preventDefault();
-        var confirmation = window.confirm("Do you want to delete this button?");
-        if (confirmation) {
-            var password = prompt("Enter password:");
-            // Check if the entered password is correct
-            if (password === "s3Cr3T") { // Replace "your_password" with the actual password
-                // Delete the button and remove from local storage
-                newButton.parentNode.removeChild(newButton);
-                removeFromLocalStorage(itemName);
-            } else {
-                alert("Incorrect password. Button not deleted.");
-            }
-        }
-    });
-
-    // Add a click event to call the addItem function
-    newButton.onclick = function () {
-        addItem(itemName, itemPrice);
-    };
-
-    return newButton;
+/* ---------- tabs ---------- */
+function show(view) {
+  var sell = view === "sell";
+  $("sell").hidden = !sell; $("hist").hidden = sell;
+  $("tabSell").classList.toggle("on", sell); $("tabHist").classList.toggle("on", !sell);
+  $("mbar").style.display = sell ? "" : "none";
+  window.scrollTo(0, 0);
 }
-
-// Function to remove the button from local storage
-function removeFromLocalStorage(itemName) {
-    var existingButtons = JSON.parse(localStorage.getItem("buttons")) || [];
-
-    // Find the button by itemName and remove it from the array
-    existingButtons = existingButtons.filter(function (button) {
-        return button.itemName !== itemName;
-    });
-
-    // Save the updated array back to local storage
-    localStorage.setItem("buttons", JSON.stringify(existingButtons));
-}
-
-// Load buttons from local storage when the page loads
-document.addEventListener("DOMContentLoaded", function () {
-    loadButtonsFromLocalStorage();
-});
-
-// Function to add a new item button
-function addItemButton() {
-    var itemName = document.getElementById("buttonName").value;
-    var itemPrice = parseFloat(document.getElementById("buttonPrice").value);
-
-    var newButton = createButton(itemName, itemPrice);
-    document.getElementById("itemContainer").appendChild(newButton);
-
-    saveButtonToLocalStorage(itemName, itemPrice);
-
-    var showAddButton = document.getElementById("addButton");
-    showAddButton.style.display ="none";
-    document.getElementById("buttonName").value = "";
-    document.getElementById("buttonPrice").value = "";
-}
-
-
-function setQuantity(quantity) {
-    currentQuantity += quantity;
-    document.getElementById("quantityItemsContainer").innerHTML = currentQuantity;
-}
-
-function addItem(itemName, price) {
-    var itemRow = document.createElement('tr');
-    itemRow.className = "itemRow";
-
-    if (currentQuantity === "") {
-        currentQuantity = 1;
-    }
-
-    var itemNames = document.createElement('td');
-    itemNames.className = "itemNames";
-    itemNames.innerHTML = itemName;
-
-    var itemQuantity = document.createElement('td');
-    itemQuantity.className = "itemQuantity";
-    itemQuantity.innerHTML = currentQuantity;
-
-    var itemPriceCell = document.createElement('td');
-    itemPriceCell.className = "itemPrice";
-    itemPriceCell.innerHTML = price.toFixed(2);
-
-    var itemTotal = document.createElement('td');
-    itemTotal.className = "itemTotal";
-    itemTotal.innerHTML = (price * currentQuantity).toFixed(2);
-
-    var deleteButtonCell = document.createElement('td');
-    var deleteButton = document.createElement('button');
-    deleteButton.innerText = 'X';
-    deleteButton.onclick = function () {
-        itemTables.removeChild(itemRow);
-        payment.innerText = "0.00";
-        document.getElementById("change").innerText = "0.00";
-        compute();
-    };
-    deleteButtonCell.appendChild(deleteButton);
-
-    itemTables.appendChild(itemRow);
-    itemRow.appendChild(itemNames);
-    itemRow.appendChild(itemQuantity);
-    itemRow.appendChild(itemPriceCell);
-    itemRow.appendChild(itemTotal);
-    itemRow.appendChild(deleteButtonCell);
-
-    currentQuantity = ""; 
-    document.getElementById("quantityItemsContainer").innerHTML = "0";
-    compute();
-
-}
-
-
-function deleteQuantity() {
-    currentQuantity = currentQuantity.slice(0, -1);
-    if(currentQuantity == ""){
-        document.getElementById("quantityItemsContainer").innerHTML = "0";
-    }else{
-        document.getElementById("quantityItemsContainer").innerHTML = currentQuantity;
-    }
-    
-    
-}
-function ClearQuantity(){
-    currentQuantity = "";
-    document.getElementById("quantityItemsContainer").innerHTML = 0;
-}
-
-function compute() {
-    totalAmount = 0;
-    var itemTotalCells = document.querySelectorAll('.itemTotal');
-    itemTotalCells.forEach(function (cell) {
-        totalAmount += parseFloat(cell.innerHTML);
-    });
-    document.getElementById("totalAmount").innerText = totalAmount.toFixed(2); 
-    
-}
-
- // Add input event listener to the editable div
- payment.addEventListener("input", function () {
-    // Clear the focus to prevent the virtual keyboard from appearing
-    payment.blur();
-});
-payment.addEventListener("click", function () {
-    // Toggle the display property of the hidden div
-    hiddenDiv.style.display = "grid";
-    nothiddenDiv.style.display = "none";
-});
-itemTablesContainer.addEventListener("click", function () {
-    // Toggle the display property of the hidden div
-    hiddenDiv.style.display = "none";
-    nothiddenDiv.style.display = "grid";
-    if(payment == ""){
-        payment.innerText = payments.toFixed(2);
-    }
-});
-
-function setPayment(number) {
-    payments += number;
-    payment.innerText = payments;
-
-
-    if (!isNaN(parseFloat(payments))) {
-        var numericPayment = parseFloat(payments);
-
-        if (numericPayment >= totalAmount) {
-            payment.innerText = numericPayment.toFixed(2);
-
-            var changeDue = numericPayment - totalAmount;
-            document.getElementById("change").innerText = changeDue.toFixed(2);
-        }
-    }
-}
-function deletePayment() {
-        payments = 0;
-        payment.innerText = payments.toFixed(2);
-        document.getElementById("change").innerText = "0.00";
-}
-
-
-
-function finish() {
-    // Get the data from the current purchase
-    var purchaseData = [];
-    var itemRows = document.querySelectorAll('#itemTables tr:not(:first-child)');
-    itemRows.forEach(function (row) {
-        var columns = row.querySelectorAll('td');
-        var item = {
-            name: columns[0].innerText,
-            quantity: columns[1].innerText,
-            price: columns[2].innerText,
-            total: columns[3].innerText
-        };
-        purchaseData.push(item);
-    });
-
-    // Save the purchase data to local storage
-    var historyData = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
-    historyData.push(purchaseData);
-    localStorage.setItem('purchaseHistory', JSON.stringify(historyData));
-
-    // Display the purchased items in the history table
-    clearCurrentPurchase();
-    history();
-
-
-}
-
-function displayPurchaseHistory(purchaseData) {
-    var historyTable = document.getElementById("purchaseHistoryTable");
-
-    // Insert a new row for each item in the current purchase
-    purchaseData.forEach(function (item) {
-        var row = historyTable.insertRow();
-        row.innerHTML = '<td>' + item.name + '</td><td>' + item.quantity + '</td><td>' + item.price + '</td><td>' + item.total + '</td><td><button onclick="deletePurchase(' + index + ')">Delete</button></td>';
-    });
-}
-
-function displayWebsitePurchaseHistory() {
-    var historySection = document.querySelector('.history');
-    historySection.innerHTML = ''; // Clear previous content
-
-    // Get the purchase history from local storage
-    var historyData = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
-
-    // Display each purchase in a table
-    historyData.forEach(function (purchase, index) {
-        var purchaseTable = document.createElement('table');
-        purchaseTable.innerHTML = '<tr><th>Items</th><th>Quantity</th><th>Price</th><th>Total</th><th>Action</th></tr>';
-        
-        purchase.forEach(function (item) {
-            var row = purchaseTable.insertRow();
-            row.innerHTML = '<td>' + item.name + '</td><td>' + item.quantity + '</td><td>' + item.price + '</td><td>' + item.total + '</td><td><button onclick="deletePurchase(' + index + ')">Delete</button></td>';
-        });
-
-        var historyTitle = document.createElement('h2');
-        historyTitle.textContent = 'Purchase History ' + (index + 1) ;
-
-        historySection.appendChild(historyTitle);
-        historySection.appendChild(purchaseTable);
-    });
-}
-
-function clearCurrentPurchase() {
-    // Get a reference to the item table container
-    var itemTablesContainer = document.getElementById("itemTablesContainer");
-
-    // Clear the item table and reset quantities
-    var itemTable = document.getElementById("itemTables");
-    itemTable.innerHTML = '';  // Clear existing rows
-
-    // Create and append a new title row
-    var titleRow = document.createElement('tr');
-    titleRow.className = 'title';
-    titleRow.innerHTML = '<th class="item">Items</th><th class="quantity">Quantity</th><th class="price">Price</th><th class="total">Total</th><th>Edit</th>';
-    itemTable.appendChild(titleRow);
-
-    // Reset other elements
-    currentQuantity = "";
-    document.getElementById("quantityItemsContainer").innerHTML = "0";
-
-    totalAmount = 0;
-    payment = 0;
-    document.getElementById("totalAmount").innerText = totalAmount.toFixed(2);
-    document.getElementById("payment").innerText = payment.toFixed(2);
-    document.getElementById("change").innerText = "0.00";
-}
-
-
-function deletePurchase(index) {
-    var password = prompt("Enter the password:");
-
-    if (password === "s3Cr3T") {
-        var historyData = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
-
-    // Remove the selected purchase from the history
-    historyData.splice(index, 1);
-
-    // Update local storage with the modified history
-    localStorage.setItem('purchaseHistory', JSON.stringify(historyData));
-
-    // Update the displayed purchase history on the website
-    displayWebsitePurchaseHistory();
-    } else {
-        alert("Incorrect password. Please try again.");
-    }
-    
-}
-
-
-
-displayWebsitePurchaseHistory();
-displayPurchaseHistory(purchaseData);
-
-function downloadHistory() {
-    // Get the purchase history from local storage
-    var historyData = JSON.parse(localStorage.getItem('purchaseHistory')) || [];
-
-    // Create a CSV content with a header line
-    var csvContent = "data:text/csv;charset=utf-8,\n\n";
-    csvContent += ",History of Purchase\n\n";
-    csvContent += "Name,Quantity,Price,Total\n"; // Header line
-
-    var totalSum = 0; // Variable to store the sum of all item totals
-
-    historyData.forEach(function (purchase) {
-        purchase.forEach(function (item) {
-            csvContent += item.name + "," + item.quantity + "," + item.price + "," + item.total + "\n";
-            totalSum += parseFloat(item.total); // Add the item total to the sum
-        });
-
-    });
-
-    // Add the sum line to the CSV content
-    csvContent += ",Total Daily Profit:,," + totalSum + "\n";
-
-    // Create a Blob with the CSV content
-    var blob = new Blob([csvContent], { type: "text/csv" });
-
-    // Create a link to download the CSV file
-    var link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "purchase_history.csv";
-
-    // Trigger the link click to start the download
-    link.click();
-}
-
-
-
-function deletePurchaseHistory() {
-    
-    var password = prompt("Enter the password:");
-
-    if (password === "s3Cr3T") {
-        localStorage.removeItem('purchaseHistory');
-        displayWebsitePurchaseHistory();
-        // Optionally, you can also clear the displayed history on the website
-        var historyTable = document.getElementById("purchaseHistoryTable");
-        historyTable.innerHTML = '';
-    } else {
-        alert("Incorrect password. Please try again.");
-    }
-
-    
-    
-    
-}
- function history(){
-    
-    displayWebsitePurchaseHistory();
-    displayPurchaseHistory(purchaseData);
- }
-    </script>
+$("tabSell").onclick = function () { show("sell"); };
+$("tabHist").onclick = function () { show("hist"); };
+
+init();
+</script>
 </body>
 </html>
